@@ -14,34 +14,41 @@ public class UserService {
     @Autowired
     private UserRepository userRepository;
 
-    public void demonstrateCRUD() {
-        System.out.println("=== Демонстрация CRUD ===");
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
 
-        // 1. Создание
-        User user = new User("Анна", "anna@test.com");
-        User saved = userRepository.save(user);
-        System.out.println("Сохранён: " + saved);
+    public Optional<User> getUserById(Long id) {
+        return userRepository.findById(id);
+    }
 
-        // 2. Получение по ID
-        Optional<User> opt = userRepository.findById(saved.getId());
-        if (opt.isPresent()) {
-            User found = opt.get();
-            System.out.println("Найден: " + found);
+    public User createUser(User user) {
+        return userRepository.save(user);
+    }
 
-            // 3. Редактирование
-            found.setName("Анна Сидорова");
-            userRepository.save(found);
-            System.out.println("Обновлён: " + found);
-        } else {
-            System.out.println("Пользователь не найден!");
+    public Optional<User> updateUser(Long id, User user) {
+        Optional<User> existingUser = userRepository.findById(id);
+        if (existingUser.isEmpty()) {
+            return Optional.empty();
         }
 
-        // 4. Все пользователи
-        List<User> all = userRepository.findAll();
-        System.out.println("Всего пользователей: " + all.size());
+        User userToUpdate = existingUser.get();
+        userToUpdate.setName(user.getName());
+        userToUpdate.setEmail(user.getEmail());
 
-        // 5. Удаление
-        userRepository.deleteById(saved.getId());
-        System.out.println("Удалён ID: " + saved.getId());
+        if (user.getCreatedAt() != null) {
+            userToUpdate.setCreatedAt(user.getCreatedAt());
+        }
+
+        User updatedUser = userRepository.save(userToUpdate);
+        return Optional.of(updatedUser);
+    }
+
+    public boolean deleteUser(Long id) {
+        if (!userRepository.existsById(id)) {
+            return false;
+        }
+        userRepository.deleteById(id);
+        return true;
     }
 }
